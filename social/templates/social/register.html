@@ -1,0 +1,14 @@
+{% extends "social/base.html" %}
+{% block title %}Register — PulseSocial{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:440px; margin:24px auto;">
+    <h2>Register</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Sign Up</button>
+    </form>
+    <p style="margin-top:12px;">Already have an account? <a href="{% url 'login' %}">Login</a></p>
+</div>
+{% endblock %}

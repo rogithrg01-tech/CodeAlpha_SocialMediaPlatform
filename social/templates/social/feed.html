@@ -1,0 +1,77 @@
+{% extends "social/base.html" %}
+{% block title %}Feed — PulseSocial{% endblock %}
+
+{% block content %}
+<div class="grid-layout">
+    <div>
+        <div class="card">
+            <h3>Create a Post</h3>
+            <form method="post">
+                {% csrf_token %}
+                {{ post_form.as_p }}
+                <button type="submit" class="btn">Publish Post</button>
+            </form>
+        </div>
+
+        {% for post in posts %}
+        <div class="card">
+            <div class="post-header">
+                <a href="{% url 'profile' post.author.username %}" class="post-author">@{{ post.author.username }}</a>
+                <span class="post-time">{{ post.created_at|date:"M d, Y H:i" }}</span>
+            </div>
+            <p>{{ post.content }}</p>
+            {% if post.image_url %}
+                <img src="{{ post.image_url }}" alt="Post attachment" class="post-image">
+            {% endif %}
+
+            <div class="post-actions">
+                <button
+                    type="button"
+                    class="btn-outline like-btn {% if post.id in liked_post_ids %}liked{% endif %}"
+                    data-post-id="{{ post.id }}"
+                >
+                    Like (<span class="like-count">{{ post.like_count }}</span>)
+                </button>
+            </div>
+
+            <div class="comments-section">
+                <strong>Comments ({{ post.comments.count }})</strong>
+                {% for comment in post.comments.all %}
+                    <div class="comment-item">
+                        <strong>@{{ comment.author.username }}:</strong> {{ comment.text }}
+                    </div>
+                {% endfor %}
+
+                <form method="post" action="{% url 'add_comment' post.id %}" class="comment-form">
+                    {% csrf_token %}
+                    {{ comment_form.text }}
+                    <button type="submit" class="btn">Reply</button>
+                </form>
+            </div>
+        </div>
+        {% empty %}
+        <div class="card"><p>No posts yet. Be the first to post!</p></div>
+        {% endfor %}
+    </div>
+
+    <aside>
+        <div class="card">
+            <h3>People to Follow</h3>
+            {% for u in suggested_users %}
+                <div class="suggested-row">
+                    <a href="{% url 'profile' u.username %}" class="post-author">@{{ u.username }}</a>
+                    <button
+                        type="button"
+                        class="btn-outline follow-btn {% if u.id in following_user_ids %}active{% endif %}"
+                        data-username="{{ u.username }}"
+                    >
+                        {% if u.id in following_user_ids %}Following{% else %}Follow{% endif %}
+                    </button>
+                </div>
+            {% empty %}
+                <p>No other users yet.</p>
+            {% endfor %}
+        </div>
+    </aside>
+</div>
+{% endblock %}

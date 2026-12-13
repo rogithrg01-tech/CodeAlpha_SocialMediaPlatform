@@ -1,0 +1,50 @@
+{% extends "social/base.html" %}
+{% block title %}@{{ profile_user.username }} — PulseSocial{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="post-header">
+        <div>
+            <h2>@{{ profile_user.username }}</h2>
+            <p>{{ profile_obj.bio|default:"No bio yet." }}</p>
+            <p style="margin-top:8px;">
+                <strong><span id="follower-count">{{ profile_obj.follower_count }}</span></strong> Followers ·
+                <strong>{{ profile_obj.following_count }}</strong> Following ·
+                <strong>{{ user_posts.count }}</strong> Posts
+            </p>
+        </div>
+        {% if profile_user != user %}
+            <button
+                type="button"
+                class="btn-outline follow-btn {% if is_following %}active{% endif %}"
+                data-username="{{ profile_user.username }}"
+            >
+                {% if is_following %}Following{% else %}Follow{% endif %}
+            </button>
+        {% endif %}
+    </div>
+
+    {% if profile_user == user %}
+        <hr style="margin:14px 0; border:none; border-top:1px solid #e5e7eb;">
+        <h4>Edit Bio</h4>
+        <form method="post">
+            {% csrf_token %}
+            {{ bio_form.as_p }}
+            <button type="submit" class="btn">Save Bio</button>
+        </form>
+    {% endif %}
+</div>
+
+{% for post in user_posts %}
+<div class="card">
+    <div class="post-header">
+        <span class="post-author">@{{ post.author.username }}</span>
+        <span class="post-time">{{ post.created_at|date:"M d, Y H:i" }}</span>
+    </div>
+    <p>{{ post.content }}</p>
+    {% if post.image_url %}
+        <img src="{{ post.image_url }}" alt="Post attachment" class="post-image">
+    {% endif %}
+</div>
+{% endfor %}
+{% endblock %}
