@@ -14,3 +14,11 @@ from django.core.wsgi import get_wsgi_application
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'pulse.settings')
 
 application = get_wsgi_application()
+
+import os
+if os.environ.get("VERCEL"):
+    from django.core.management import call_command
+    try:
+        call_command("migrate", interactive=False, verbosity=0)
+    except Exception:
+        pass
